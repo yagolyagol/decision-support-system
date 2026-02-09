@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Decision Support System</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: #e5e7eb;
+        padding: 20px;
+      }
+      h1 {
+        text-align: center;
+        color: #38bdf8;
+      }
+      .container {
+        max-width: 900px;
+        margin: auto;
+        background: #020617;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+      th,
+      td {
+        border: 1px solid #334155;
+        padding: 8px;
+        text-align: center;
+      }
+      th {
+        background: #1e293b;
+      }
+      input {
+        width: 80px;
+        padding: 5px;
+        background: #020617;
+        color: #e5e7eb;
+        border: 1px solid #475569;
+        border-radius: 4px;
+        text-align: center;
+      }
+      button {
+        margin-top: 20px;
+        padding: 10px 20px;
+        background: #38bdf8;
+        color: #020617;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0ea5e9;
+      }
+      .result {
+        margin-top: 20px;
+        background: #020617;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #38bdf8;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Decision Analysis – Decision Support System</h1>
+
+    <div class="container">
+      <p><b>Enter Payoff Values (Rs.)</b></p>
+
+      <table>
+        <tr>
+          <th>Decision</th>
+          <th>High Demand</th>
+          <th>Medium Demand</th>
+          <th>Low Demand</th>
+        </tr>
+        <tr>
+          <td>Product A</td>
+          <td><input id="a1" value="80" /></td>
+          <td><input id="a2" value="40" /></td>
+          <td><input id="a3" value="-20" /></td>
+        </tr>
+        <tr>
+          <td>Product B</td>
+          <td><input id="b1" value="60" /></td>
+          <td><input id="b2" value="30" /></td>
+          <td><input id="b3" value="0" /></td>
+        </tr>
+        <tr>
+          <td>Do Nothing</td>
+          <td><input id="c1" value="0" /></td>
+          <td><input id="c2" value="0" /></td>
+          <td><input id="c3" value="0" /></td>
+        </tr>
+      </table>
+
+      <p style="margin-top: 15px"><b>Enter Probabilities</b></p>
+
+      High: <input id="p1" value="0.4" /> Medium:
+      <input id="p2" value="0.35" /> Low: <input id="p3" value="0.25" />
+
+      <br />
+      <button onclick="analyze()">Analyze Decision</button>
+
+      <div class="result" id="output">
+        <h3>Explanation</h3>
+        <p>
+          <b>Do Nothing:</b> This option represents the decision of not
+          launching any product. It involves no investment and no risk,
+          therefore the payoff is zero in all states of nature. It is included
+          to compare active decisions with a safe alternative.
+        </p>
+      </div>
+    </div>
+
+    <script>
+      function analyze() {
+        let A = [Number(a1.value), Number(a2.value), Number(a3.value)];
+        let B = [Number(b1.value), Number(b2.value), Number(b3.value)];
+        let C = [Number(c1.value), Number(c2.value), Number(c3.value)];
+
+        let p = [Number(p1.value), Number(p2.value), Number(p3.value)];
+
+        // Optimistic (Maximax)
+        let opt = Math.max(Math.max(...A), Math.max(...B), Math.max(...C));
+
+        // Pessimistic (Maximin)
+        let pes = Math.max(Math.min(...A), Math.min(...B), Math.min(...C));
+
+        // EMV
+        let emvA = A[0] * p[0] + A[1] * p[1] + A[2] * p[2];
+        let emvB = B[0] * p[0] + B[1] * p[1] + B[2] * p[2];
+        let emvC = C[0] * p[0] + C[1] * p[1] + C[2] * p[2];
+
+        let bestEMV = Math.max(emvA, emvB, emvC);
+        let decision =
+          bestEMV === emvA
+            ? "Product A"
+            : bestEMV === emvB
+              ? "Product B"
+              : "Do Nothing";
+
+        document.getElementById("output").innerHTML = `
+    <h3>Results</h3>
+
+    <p><b>Optimistic Criterion (Maximax):</b> 
+    Chooses the decision with the highest possible payoff.
+    Maximum payoff observed = Rs. ${opt}</p>
+
+    <p><b>Pessimistic Criterion (Maximin):</b> 
+    Chooses the decision with the best worst-case outcome.
+    Value = Rs. ${pes}</p>
+
+    <p><b>EMV (Product A):</b> Rs. ${emvA.toFixed(2)}</p>
+    <p><b>EMV (Product B):</b> Rs. ${emvB.toFixed(2)}</p>
+    <p><b>EMV (Do Nothing):</b> Rs. ${emvC.toFixed(2)}</p>
+
+    <hr>
+
+    <h3>Recommended Decision</h3>
+    <p>
+        Based on the Expected Monetary Value (EMV) method,
+        <b>${decision}</b> is recommended because it provides the highest expected return
+        considering the given probabilities.
+    </p>
+
+    <hr>
+
+    <h3>Explanation of "Do Nothing"</h3>
+    <p>
+        The “Do Nothing” option represents the choice of taking no action.
+        It carries no financial risk and results in zero profit or loss.
+        This option is important in decision analysis as it allows comparison
+        between risky investments and a safe alternative.
+    </p>
+`;
+      }
+    </script>
+  </body>
+</html>
